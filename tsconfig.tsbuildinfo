@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/expensechart.tsx","./src/components/expenseform.tsx","./src/components/expenselist.tsx","./src/components/summarycards.tsx","./src/hooks/useexpenses.ts","./src/types/expense.ts"],"errors":true,"version":"5.9.3"}
