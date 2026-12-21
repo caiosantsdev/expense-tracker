@@ -19,8 +19,6 @@ const CATEGORY_CONFIG: Record<string, { color: string; bg: string; icon: string 
   Outros: { color: '#6b7280', bg: 'bg-gray-50', icon: '📦' },
 };
 
-const CATEGORIES = Object.keys(CATEGORY_CONFIG);
-
 export default function App() {
   const [expenses, setExpenses] = useState<Expense[]>(() => {
     try {
@@ -60,7 +58,7 @@ export default function App() {
   });
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [category, setCategory] = useState('Alimentação');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
 
   const save = useCallback((updated: Expense[]) => {
@@ -86,11 +84,12 @@ export default function App() {
     save([expense, ...expenses]);
     setTitle('');
     setAmount('');
+    setCategory('Alimentação');
     setDate(new Date().toISOString().split('T')[0]);
   };
 
   const handleDelete = (id: string) => {
-    setTodos(expenses.filter((e) => e.id !== id));
+    setExpenses((prev) => prev.filter((e) => e.id !== id));
     try {
       localStorage.setItem(
         'expense_tracker_data',
@@ -102,6 +101,7 @@ export default function App() {
   };
 
   const totalExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const expenseCount = expenses.length;
   const categoryCount = new Set(expenses.map((e) => e.category)).size;
   const sortedExpenses = expenses.slice().sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
@@ -180,7 +180,7 @@ export default function App() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Despesas registradas</p>
-                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{expenses.length}</p>
+                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{expenseCount}</p>
                 </div>
               </div>
             </div>
@@ -197,7 +197,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* Gráfico de Barras por Categoria */}
+          {/* Gráfico de Barras */}
           <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl mb-14">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-2">
@@ -234,12 +234,7 @@ export default function App() {
                       <span className="text-[10px]">{config.icon}</span>
                     </div>
                   </div>
-                )
-              })}
-              {Object.entries(categoryTotals).length === 0 && (
-                <div className="flex items-center justify-center h-full text-slate-400 text-sm">
-                  Sem dados para exibir
-                </div>
+                )}
               )}
             </div>
             <div className="mt-4 flex flex-wrap gap-4">
@@ -319,7 +314,7 @@ export default function App() {
             </form>
           </div>
 
-          {/* Expenses List */}
+          {/* List */}
           <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-3xl p-0 border border-white/70 dark:border-slate-700/70 shadow-2xl overflow-hidden">
             <div className="p-7 border-b border-white/60 dark:border-slate-800/70 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -331,7 +326,6 @@ export default function App() {
                   <p className="text-xs text-slate-500 dark:text-slate-400">{sortedExpenses.length} item{sortedExpenses.length !== 1 ? 's' : ''} no total</p>
                 </div>
               </div>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 px-3 py-1 rounded-full">{sortedExpenses.length} item{sortedExpenses.length !== 1 ? 's' : ''}</span>
             </div>
 
             {sortedExpenses.length === 0 ? (
