@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
 interface Expense {
   id: string;
@@ -9,81 +9,66 @@ interface Expense {
   createdAt: string;
 }
 
-const CATEGORY_CONFIG: Record<string, { color: string; icon: string; bg: string; glow: string }> = {
-  Alimentação: { color: '#ef4444', icon: '🍽️', bg: 'bg-red-50', glow: 'shadow-[0_0_20px_rgba(239,68,68,0.25)]' },
-  Transporte: { color: '#3b82f6', icon: '🚗', bg: 'bg-blue-50', glow: 'shadow-[0_0_20px_rgba(59,130,246,0.25)]' },
-  Moradia: { color: '#10b981', icon: '🏠', bg: 'bg-emerald-50', glow: 'shadow-[0_0_20px_rgba(16,185,129,0.25)]' },
-  Lazer: { color: '#f59e0b', icon: '🎬', bg: 'bg-amber-50', glow: 'shadow-[0_0_20px_rgba(245,158,11,0.25)]' },
-  Saúde: { color: '#8b5cf6', icon: '💊', bg: 'bg-violet-50', glow: 'shadow-[0_0_20px_rgba(139,92,246,0.25)]' },
-  Educação: { color: '#ec4899', icon: '📚', bg: 'bg-pink-50', glow: 'shadow-[0_0_20px_rgba(236,72,153,0.25)]' },
-  Outros: { color: '#6b7280', icon: '📦', bg: 'bg-gray-50', glow: 'shadow-[0_0_20px_rgba(107,114,128,0.25)]' },
+const CATEGORY_CONFIG: Record<string, { color: string; bg: string; icon: string }> = {
+  Alimentação: { color: '#ef4444', bg: 'bg-red-50', icon: '🍽️' },
+  Transporte: { color: '#3b82f6', bg: 'bg-blue-50', icon: '🚗' },
+  Moradia: { color: '#10b981', bg: 'bg-emerald-50', icon: '🏠' },
+  Lazer: { color: '#f59e0b', bg: 'bg-amber-50', icon: '🎬' },
+  Saúde: { color: '#8b5cf6', bg: 'bg-violet-50', icon: '💊' },
+  Educação: { color: '#ec4899', bg: 'bg-pink-50', icon: '📚' },
+  Outros: { color: '#6b7280', bg: 'bg-gray-50', icon: '📦' },
 };
 
 const CATEGORIES = Object.keys(CATEGORY_CONFIG);
 
-const ICONS: Record<string, string> = {
-  Alimentação: '🍽️',
-  Transporte: '🚗',
-  Moradia: '🏠',
-  Lazer: '🎬',
-  Saúde: '💊',
-  Educação: '📚',
-  Outros: '📦',
-};
-
 export default function App() {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>(() => {
+    try {
+      const stored = localStorage.getItem('expense_tracker_data');
+      if (stored) return JSON.parse(stored);
+      const initial: Expense[] = [
+        {
+          id: crypto.randomUUID(),
+          title: 'Supermercado',
+          amount: 285.50,
+          category: 'Alimentação',
+          date: new Date(Date.now() - 86400000).toISOString(),
+          createdAt: new Date(Date.now() - 86400000).toISOString(),
+        },
+        {
+          id: crypto.randomUUID(),
+          title: 'Uber - Trabalho',
+          amount: 32.90,
+          category: 'Transporte',
+          date: new Date(Date.now() - 172800000).toISOString(),
+          createdAt: new Date(Date.now() - 172800000).toISOString(),
+        },
+        {
+          id: crypto.randomUUID(),
+          title: 'Netflix',
+          amount: 39.90,
+          category: 'Lazer',
+          date: new Date(Date.now() - 259200000).toISOString(),
+          createdAt: new Date(Date.now() - 259200000).toISOString(),
+        },
+      ];
+      localStorage.setItem('expense_tracker_data', JSON.stringify(initial));
+      return initial;
+    } catch {
+      return [];
+    }
+  });
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
 
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('expense_tracker_data');
-      if (stored) {
-        setExpenses(JSON.parse(stored));
-      } else {
-        const initial: Expense[] = [
-          {
-            id: crypto.randomUUID(),
-            title: 'Supermercado',
-            amount: 285.50,
-            category: 'Alimentação',
-            date: new Date(Date.now() - 86400000).toISOString(),
-            createdAt: new Date(Date.now() - 86400000).toISOString(),
-          },
-          {
-            id: crypto.randomUUID(),
-            title: 'Uber - Trabalho',
-            amount: 32.90,
-            category: 'Transporte',
-            date: new Date(Date.now() - 172800000).toISOString(),
-            createdAt: new Date(Date.now() - 172800000).toISOString(),
-          },
-          {
-            id: crypto.randomUUID(),
-            title: 'Netflix',
-            amount: 39.90,
-            category: 'Lazer',
-            date: new Date(Date.now() - 259200000).toISOString(),
-            createdAt: new Date(Date.now() - 259200000).toISOString(),
-          },
-        ];
-        setExpenses(initial);
-        localStorage.setItem('expense_tracker_data', JSON.stringify(initial));
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
   const save = useCallback((updated: Expense[]) => {
     setExpenses(updated);
     try {
       localStorage.setItem('expense_tracker_data', JSON.stringify(updated));
-    } catch (e) {
-      console.error(e);
+    } catch {
+      console.error('Erro ao salvar');
     }
   }, []);
 
@@ -104,9 +89,17 @@ export default function App() {
     setDate(new Date().toISOString().split('T')[0]);
   };
 
-  const handleDelete = useCallback((id: string) => {
-    save(expenses.filter((e) => e.id !== id));
-  }, [expenses, save]);
+  const handleDelete = (id: string) => {
+    setTodos(expenses.filter((e) => e.id !== id));
+    try {
+      localStorage.setItem(
+        'expense_tracker_data',
+        JSON.stringify(expenses.filter((e) => e.id !== id))
+      );
+    } catch {
+      console.error('Erro ao salvar');
+    }
+  };
 
   const totalExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
   const categoryCount = new Set(expenses.map((e) => e.category)).size;
@@ -114,7 +107,6 @@ export default function App() {
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
-  // Agrupar por categoria para o gráfico de barras
   const categoryTotals = expenses.reduce((acc, e) => {
     acc[e.category] = (acc[e.category] || 0) + e.amount;
     return acc;
@@ -122,8 +114,8 @@ export default function App() {
   const maxTotal = Math.max(...Object.values(categoryTotals), 1);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 text-slate-900 dark:text-slate-100 selection:bg-blue-500 selection:text-white">
-      {/* Navbar Glassmorphism */}
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 text-slate-900 dark:text-slate-100 selection:bg-blue-500 selection:text-white overflow-x-hidden">
+      {/* Navbar */}
       <nav className="fixed top-0 w-full z-50 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b border-white/50 dark:border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
@@ -151,9 +143,9 @@ export default function App() {
 
       <div className="pt-36 pb-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
-          {/* Hero Section */}
+          {/* Hero */}
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-semibold mb-6 border border-blue-100 dark:border-blue-800/50">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-semibold mb-6 border border-blue-100 dark:border-blue-800/50 backdrop-blur-sm">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
@@ -183,7 +175,7 @@ export default function App() {
             </div>
             <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-emerald-500/10 hover:shadow-emerald-500/20 transition-shadow duration-300 group">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl group-hover:scale-110 transition-transform duration-300">
                   📊
                 </div>
                 <div className="text-right">
@@ -194,7 +186,7 @@ export default function App() {
             </div>
             <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-purple-500/10 hover:shadow-purple-500/20 transition-shadow duration-300 group">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xl">
+                <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xl group-hover:scale-110 transition-transform duration-300">
                   🏷️
                 </div>
                 <div className="text-right">
@@ -242,8 +234,8 @@ export default function App() {
                       <span className="text-[10px]">{config.icon}</span>
                     </div>
                   </div>
-                )}
-              )}
+                )
+              })}
               {Object.entries(categoryTotals).length === 0 && (
                 <div className="flex items-center justify-center h-full text-slate-400 text-sm">
                   Sem dados para exibir
@@ -260,7 +252,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* Add Expense Form - Glassmorphism Card */}
+          {/* Add Expense Form */}
           <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-3xl p-8 border border-white/70 dark:border-slate-700/70 shadow-2xl mb-14">
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-3">
@@ -301,9 +293,9 @@ export default function App() {
                   onChange={(e) => setCategory((e.target as HTMLSelectElement).value)}
                   className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all backdrop-blur-sm"
                 >
-                  {CATEGORIES.map((cat) => (
+                  {Object.entries(CATEGORY_CONFIG).map(([cat]) => (
                     <option key={cat} value={cat}>
-                      {ICONS[cat]} {cat}
+                      {CATEGORY_CONFIG[cat].icon} {cat}
                     </option>
                   ))}
                 </select>
@@ -335,8 +327,8 @@ export default function App() {
                   📋
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">Suas despesas</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Últimas transações</p>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">Minhas despesas</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{sortedExpenses.length} item{sortedExpenses.length !== 1 ? 's' : ''} no total</p>
                 </div>
               </div>
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 px-3 py-1 rounded-full">{sortedExpenses.length} item{sortedExpenses.length !== 1 ? 's' : ''}</span>
@@ -349,7 +341,7 @@ export default function App() {
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-3">Tudo em ordem!</h3>
                 <p className="text-slate-500 dark:text-slate-400 text-sm max-w-xs mx-auto leading-relaxed">
-                  Não há despesas cadastradas ainda. Adicione a primeira acima para começar a controlar seu orçamento.
+                  Não há despesas cadastradas ainda. Adicione a primeira acima.
                 </p>
               </div>
             ) : (
@@ -402,7 +394,7 @@ export default function App() {
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-            <span>© {new Date().getFullYear()} Caio Santos - Expense Tracker</span>
+            <span>© 2026 Caio Santos - Expense Tracker</span>
           </div>
           <div className="flex gap-5 mt-4 md:mt-0">
             <span className="flex items-center gap-1">
