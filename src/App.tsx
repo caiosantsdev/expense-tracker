@@ -10,13 +10,13 @@ interface Expense {
 }
 
 const CATEGORY_CONFIG: Record<string, { color: string; icon: string; bg: string; glow: string }> = {
-  Alimentação: { color: '#ef4444', icon: '🍽️', bg: 'bg-red-50', glow: 'shadow-[0_0_15px_rgba(239,68,68,0.3)]' },
-  Transporte: { color: '#3b82f6', icon: '🚗', bg: 'bg-blue-50', glow: 'shadow-[0_0_15px_rgba(59,130,246,0.3)]' },
-  Moradia: { color: '#10b981', icon: '🏠', bg: 'bg-emerald-50', glow: 'shadow-[0_0_15px_rgba(16,185,129,0.3)]' },
-  Lazer: { color: '#f59e0b', icon: '🎬', bg: 'bg-amber-50', glow: 'shadow-[0_0_15px_rgba(245,158,11,0.3)]' },
-  Saúde: { color: '#8b5cf6', icon: '💊', bg: 'bg-violet-50', glow: 'shadow-[0_0_15px_rgba(139,92,246,0.3)]' },
-  Educação: { color: '#ec4899', icon: '📚', bg: 'bg-pink-50', glow: 'shadow-[0_0_15px_rgba(236,72,153,0.3)]' },
-  Outros: { color: '#6b7280', icon: '📦', bg: 'bg-gray-50', glow: 'shadow-[0_0_15px_rgba(107,114,128,0.3)]' },
+  Alimentação: { color: '#ef4444', icon: '🍽️', bg: 'bg-red-50', glow: 'shadow-[0_0_20px_rgba(239,68,68,0.25)]' },
+  Transporte: { color: '#3b82f6', icon: '🚗', bg: 'bg-blue-50', glow: 'shadow-[0_0_20px_rgba(59,130,246,0.25)]' },
+  Moradia: { color: '#10b981', icon: '🏠', bg: 'bg-emerald-50', glow: 'shadow-[0_0_20px_rgba(16,185,129,0.25)]' },
+  Lazer: { color: '#f59e0b', icon: '🎬', bg: 'bg-amber-50', glow: 'shadow-[0_0_20px_rgba(245,158,11,0.25)]' },
+  Saúde: { color: '#8b5cf6', icon: '💊', bg: 'bg-violet-50', glow: 'shadow-[0_0_20px_rgba(139,92,246,0.25)]' },
+  Educação: { color: '#ec4899', icon: '📚', bg: 'bg-pink-50', glow: 'shadow-[0_0_20px_rgba(236,72,153,0.25)]' },
+  Outros: { color: '#6b7280', icon: '📦', bg: 'bg-gray-50', glow: 'shadow-[0_0_20px_rgba(107,114,128,0.25)]' },
 };
 
 const CATEGORIES = Object.keys(CATEGORY_CONFIG);
@@ -114,11 +114,18 @@ export default function App() {
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
+  // Agrupar por categoria para o gráfico de barras
+  const categoryTotals = expenses.reduce((acc, e) => {
+    acc[e.category] = (acc[e.category] || 0) + e.amount;
+    return acc;
+  }, {} as Record<string, number>);
+  const maxTotal = Math.max(...Object.values(categoryTotals), 1);
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 text-slate-900 dark:text-slate-100 selection:bg-blue-500 selection:text-white">
       {/* Navbar Glassmorphism */}
       <nav className="fixed top-0 w-full z-50 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b border-white/50 dark:border-white/10">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/40">
@@ -142,8 +149,8 @@ export default function App() {
         </div>
       </nav>
 
-      <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
+      <div className="pt-36 pb-24 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto">
           {/* Hero Section */}
           <div className="text-center mb-16">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-semibold mb-6 border border-blue-100 dark:border-blue-800/50">
@@ -161,11 +168,11 @@ export default function App() {
             </p>
           </div>
 
-          {/* Stats Cards - Glassmorphism */}
+          {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-blue-500/10">
+            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-blue-500/10 hover:shadow-blue-500/20 transition-shadow duration-300 group">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 text-xl">
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 text-xl group-hover:scale-110 transition-transform duration-300">
                   $
                 </div>
                 <div className="text-right">
@@ -174,7 +181,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-emerald-500/10">
+            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-emerald-500/10 hover:shadow-emerald-500/20 transition-shadow duration-300 group">
               <div className="flex items-center justify-between mb-6">
                 <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl">
                   📊
@@ -185,7 +192,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-purple-500/10">
+            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-purple-500/10 hover:shadow-purple-500/20 transition-shadow duration-300 group">
               <div className="flex items-center justify-between mb-6">
                 <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xl">
                   🏷️
@@ -195,6 +202,61 @@ export default function App() {
                   <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{categoryCount}</p>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Gráfico de Barras por Categoria */}
+          <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl mb-14">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xs">
+                  📈
+                </div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Gastos por categoria</h3>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Distribuição dos seus gastos</p>
+            </div>
+            <div className="flex items-end gap-3 h-48">
+              {Object.entries(categoryTotals).map(([cat, total]) => {
+                const config = CATEGORY_CONFIG[cat];
+                const percentage = (total / maxTotal) * 100;
+                const totalPct = totalExpense > 0 ? ((total / totalExpense) * 100).toFixed(1) : '0';
+                return (
+                  <div key={cat} className="flex flex-col items-center gap-2 group relative">
+                    <div
+                      className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden"
+                      style={{ height: '8px' }}
+                    >
+                      <div
+                        className="h-full rounded-full transition-all duration-700 ease-out"
+                        style={{
+                          width: `${percentage}%`,
+                          backgroundColor: config.color,
+                          boxShadow: `0 0 15px ${config.color}40`,
+                        }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-bold text-slate-900 dark:text-white">{total.toFixed(0)}</span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">{totalPct}%</span>
+                    <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ backgroundColor: config.bg }}>
+                      <span className="text-[10px]">{config.icon}</span>
+                    </div>
+                  </div>
+                )}
+              )}
+              {Object.entries(categoryTotals).length === 0 && (
+                <div className="flex items-center justify-center h-full text-slate-400 text-sm">
+                  Sem dados para exibir
+                </div>
+              )}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-4">
+              {Object.entries(categoryTotals).map(([cat]) => (
+                <div key={cat} className="flex items-center gap-2 cursor-default">
+                  <span className="w-3 h-3 rounded-full" style={{ backgroundColor: CATEGORY_CONFIG[cat].color }}></span>
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{cat}</span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -209,9 +271,6 @@ export default function App() {
                   <h3 className="text-base font-bold text-slate-900 dark:text-white leading-tight">Nova despesa</h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">Preencha os campos abaixo</p>
                 </div>
-              </div>
-              <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 text-xs">
-                ?
               </div>
             </div>
             <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 items-end">
@@ -340,7 +399,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-white/60 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 py-10 px-4">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 dark:text-slate-400">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
             <span>© {new Date().getFullYear()} Caio Santos - Expense Tracker</span>
