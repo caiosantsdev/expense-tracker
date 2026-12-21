@@ -21,6 +21,16 @@ const CATEGORY_CONFIG: Record<string, { color: string; icon: string; bg: string;
 
 const CATEGORIES = Object.keys(CATEGORY_CONFIG);
 
+const ICONS: Record<string, string> = {
+  Alimentação: '🍽️',
+  Transporte: '🚗',
+  Moradia: '🏠',
+  Lazer: '🎬',
+  Saúde: '💊',
+  Educação: '📚',
+  Outros: '📦',
+};
+
 export default function App() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [title, setTitle] = useState('');
