@@ -142,10 +142,15 @@ export default function App() {
                 if (!config) return null;
                 const percentage = (total / maxTotal) * 100;
                 const totalPct = totalExpense > 0 ? ((total / totalExpense) * 100).toFixed(1) : '0';
+                const barStyle = {
+                  width: percentage + '%',
+                  backgroundColor: config.color,
+                  boxShadow: '0 0 15px ' + config.color + '40',
+                };
                 return (
                   <div key={cat} className="flex flex-col items-center gap-2">
                     <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
-                      <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: ${percentage}%, backgroundColor: config.color, boxShadow: 0 0 15px ${config.color}40 }} />
+                      <div className="h-full rounded-full transition-all duration-700 ease-out" style={barStyle} />
                     </div>
                     <span className="text-[10px] font-bold text-slate-900 dark:text-white">{total.toFixed(0)}</span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">{totalPct}%</span>
@@ -249,9 +254,3 @@ export default function App() {
     </div>
   );
 }
-
-</parameter>
-<parameter=path>
-C:/Users/caio/expense-tracker/src/App.tsx
-</parameter>
-</function>
