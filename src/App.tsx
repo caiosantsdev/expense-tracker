@@ -2,8 +2,6 @@ tsx
 import { useState } from 'react';
 
 export default function App() {
-  const [count, setCount] = useState(0);
-
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-slate-900 text-slate-900 dark:text-slate-100">
       <nav className="fixed top-0 w-full bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700 p-4">
