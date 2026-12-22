@@ -1,11 +1,12 @@
 tsx
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 
 interface Expense {
   id: string;
   title: string;
   amount: number;
   category: string;
+  date: string;
 }
 
 const CATEGORY_CONFIG: Record<string, { color: string; bg: string }> = {
@@ -43,11 +44,7 @@ export default function App() {
 
   const save = useCallback((updated: Expense[]) => {
     setExpenses(updated);
-    try {
-      localStorage.setItem('expense_tracker_data', JSON.stringify(updated));
-    } catch {
-      console.error('Erro ao salvar');
-    }
+    try { localStorage.setItem('expense_tracker_data', JSON.stringify(updated)); } catch { console.error('Erro ao salvar'); }
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -60,20 +57,12 @@ export default function App() {
 
   const handleDelete = (id: string) => {
     setExpenses((prev) => prev.filter((e) => e.id !== id));
-    try {
-      localStorage.setItem('expense_tracker_data', JSON.stringify(expenses.filter((e) => e.id !== id)));
-    } catch {
-      console.error('Erro ao salvar');
-    }
+    try { localStorage.setItem('expense_tracker_data', JSON.stringify(expenses.filter((e) => e.id !== id))); } catch { console.error('Erro ao salvar'); }
   };
 
   const totalExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
-  const expenseCount = expenses.length;
   const categoryCount = new Set(expenses.map((e) => e.category)).size;
   const sortedExpenses = expenses.slice().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-  const categoryTotals = expenses.reduce((acc, e) => { acc[e.category] = (acc[e.category] || 0) + e.amount; return acc; }, {} as Record<string, number>);
-  const maxTotal = Math.max(...Object.values(categoryTotals), 1);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 text-slate-900 dark:text-slate-100 selection:bg-blue-500 selection:text-white overflow-x-hidden">
@@ -87,10 +76,6 @@ export default function App() {
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-tight">Controle financeiro pessoal</p>
               </div>
             </div>
-            <div className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-500 dark:text-slate-400">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Online</span>
-              <span className="px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 text-xs">Hoje, {new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</span>
-            </div>
           </div>
         </div>
       </nav>
@@ -98,38 +83,34 @@ export default function App() {
       <div className="pt-36 pb-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-semibold mb-6 border border-blue-100 dark:border-blue-800/50 backdrop-blur-sm">
-              <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span></span>
-              Atualizado em tempo real
-            </div>
-            <h1 className="text-5xl md:text-6xl font-bold tracking-tight text-slate-900 dark:text-white mb-4 leading-tight">
+            <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
               Financas <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">sob controle</span>
             </h1>
             <p className="text-lg text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">Acompanhe cada real gasto, visualize por categoria e mantenha seu orcamento sempre em dia.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-blue-500/10 hover:shadow-blue-500/20 transition-shadow duration-300 group">
+            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-blue-500/10">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 text-xl group-hover:scale-110 transition-transform duration-300">$</div>
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 text-xl">$</div>
                 <div className="text-right">
                   <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total gasto</p>
                   <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">R$ {totalExpense.toFixed(2).replace('.', ',')}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-emerald-500/10 hover:shadow-emerald-500/20 transition-shadow duration-300 group">
+            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-emerald-500/10">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl group-hover:scale-110 transition-transform duration-300">📊</div>
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl">📊</div>
                 <div className="text-right">
                   <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Despesas registradas</p>
                   <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{expenseCount}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-purple-500/10 hover:shadow-purple-500/20 transition-shadow duration-300 group">
+            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-purple-500/10">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xl group-hover:scale-110 transition-transform duration-300">🏷️</div>
+                <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xl">🏷️</div>
                 <div className="text-right">
                   <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Categorias usadas</p>
                   <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{categoryCount}</p>
@@ -138,43 +119,14 @@ export default function App() {
             </div>
           </div>
 
-          <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl mb-14">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2"><div className="w-6 h-6 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xs">📈</div><h3 className="text-sm font-bold text-slate-900 dark:text-white">Gastos por categoria</h3></div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Distribuicao dos seus gastos</p>
-            </div>
-            <div className="flex items-end gap-3 h-48">
-              {Object.entries(categoryTotals).map(([cat, total]) => {
-                const config = CATEGORY_CONFIG[cat];
-                if (!config) return null;
-                const percentage = (total / maxTotal) * 100;
-                const totalPct = totalExpense > 0 ? ((total / totalExpense) * 100).toFixed(1) : '0';
-                const barStyle = { width: percentage + '%', backgroundColor: config.color, boxShadow: '0 0 15px ' + config.color + '40' };
-                return (
-                  <div key={cat} className="flex flex-col items-center gap-2">
-                    <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
-                      <div className="h-full rounded-full transition-all duration-700 ease-out" style={barStyle} />
-                    </div>
-                    <span className="text-[10px] font-bold text-slate-900 dark:text-white">{total.toFixed(0)}</span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">{totalPct}%</span>
-                    <div className="w-6 h-6 rounded-full flex items-center justify-center" style={{ backgroundColor: config.bg }}><span className="text-[10px]">{config.icon}</span></div>
-                  </div>
-                )
-              })}
-              {Object.entries(categoryTotals).length === 0 && <div className="flex items-center justify-center h-full text-slate-400 text-sm">Sem dados para exibir</div>}
-            </div>
-            <div className="mt-4 flex flex-wrap gap-4">
-              {Object.entries(categoryTotals).map(([cat]) => (
-                <div key={cat} className="flex items-center gap-2 cursor-default"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: CATEGORY_CONFIG[cat].color }}></span><span className="text-xs font-medium text-slate-600 dark:text-slate-300">{cat}</span></div>
-              ))}
-            </div>
-          </div>
-
           <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-3xl p-8 border border-white/70 dark:border-slate-700/70 shadow-2xl mb-14">
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 text-lg">+</div>
-                <div><h3 className="text-base font-bold text-slate-900 dark:text-white leading-tight">Nova despesa</h3><p className="text-xs text-slate-500 dark:text-slate-400">Preencha os campos abaixo</p></div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white leading-tight">Nova despesa</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Preencha os campos abaixo</p>
+                </div>
               </div>
             </div>
             <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 items-end">
@@ -190,7 +142,7 @@ export default function App() {
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Categoria</label>
                 <select value={category} onChange={(e) => setCategory((e.target as HTMLSelectElement).value)} className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all backdrop-blur-sm">
                   {Object.entries(CATEGORY_CONFIG).map(([cat]) => (
-                    <option key={cat} value={cat}>{CATEGORY_CONFIG[cat].icon} {cat}</option>
+                    <option key={cat} value={cat}>{CATEGORY_CONFIG[cat].color} {cat}</option>
                   ))}
                 </select>
               </div>
@@ -208,7 +160,10 @@ export default function App() {
             <div className="p-7 border-b border-white/60 dark:border-slate-800/70 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 text-xs">📋</div>
-                <div><h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">Minhas despesas</h3><p className="text-xs text-slate-500 dark:text-slate-400">{sortedExpenses.length} item{sortedExpenses.length !== 1 ? 's' : ''} no total</p></div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">Minhas despesas</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{sortedExpenses.length} item{sortedExpenses.length !== 1 ? 's' : ''} no total</p>
+                </div>
               </div>
             </div>
 
