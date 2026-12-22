@@ -1,3 +1,4 @@
+tsx
 import { useState, useCallback } from 'react';
 
 interface Expense {
@@ -44,11 +45,7 @@ export default function App() {
 
   const save = useCallback((updated: Expense[]) => {
     setExpenses(updated);
-    try {
-      localStorage.setItem('expense_tracker_data', JSON.stringify(updated));
-    } catch {
-      console.error('Erro ao salvar');
-    }
+    try { localStorage.setItem('expense_tracker_data', JSON.stringify(updated)); } catch { console.error('Erro ao salvar'); }
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -61,15 +58,10 @@ export default function App() {
 
   const handleDelete = (id: string) => {
     setExpenses((prev) => prev.filter((e) => e.id !== id));
-    try {
-      localStorage.setItem('expense_tracker_data', JSON.stringify(expenses.filter((e) => e.id !== id)));
-    } catch {
-      console.error('Erro ao salvar');
-    }
+    try { localStorage.setItem('expense_tracker_data', JSON.stringify(expenses.filter((e) => e.id !== id))); } catch { console.error('Erro ao salvar'); }
   };
 
   const totalExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
-  const expenseCount = expenses.length;
   const categoryCount = new Set(expenses.map((e) => e.category)).size;
   const sortedExpenses = expenses.slice().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -147,12 +139,13 @@ export default function App() {
             <div className="flex items-end gap-3 h-48">
               {Object.entries(categoryTotals).map(([cat, total]) => {
                 const config = CATEGORY_CONFIG[cat];
+                if (!config) return null;
                 const percentage = (total / maxTotal) * 100;
                 const totalPct = totalExpense > 0 ? ((total / totalExpense) * 100).toFixed(1) : '0';
                 return (
                   <div key={cat} className="flex flex-col items-center gap-2">
                     <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
-                      <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: `${percentage}%`, backgroundColor: config.color }} />
+                      <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: ${percentage}%, backgroundColor: config.color, boxShadow: 0 0 15px ${config.color}40 }} />
                     </div>
                     <span className="text-[10px] font-bold text-slate-900 dark:text-white">{total.toFixed(0)}</span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">{totalPct}%</span>
@@ -256,3 +249,9 @@ export default function App() {
     </div>
   );
 }
+
+</parameter>
+<parameter=path>
+C:/Users/caio/expense-tracker/src/App.tsx
+</parameter>
+</function>
