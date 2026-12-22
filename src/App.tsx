@@ -1,213 +1,58 @@
 tsx
 import { useState } from 'react';
 
-interface Expense {
-  id: string;
-  title: string;
-  amount: number;
-  category: string;
-  date: string;
-}
-
-const CATEGORY_CONFIG: Record<string, { color: string; bg: string }> = {
-  Alimentacao: { color: '#ef4444', bg: 'bg-red-50' },
-  Transporte: { color: '#3b82f6', bg: 'bg-blue-50' },
-  Moradia: { color: '#10b981', bg: 'bg-emerald-50' },
-  Lazer: { color: '#f59e0b', bg: 'bg-amber-50' },
-  Saude: { color: '#8b5cf6', bg: 'bg-violet-50' },
-  Educacao: { color: '#ec4899', bg: 'bg-pink-50' },
-  Outros: { color: '#6b7280', bg: 'bg-gray-50' },
-};
-
-const CATEGORIES = Object.keys(CATEGORY_CONFIG);
-
 export default function App() {
-  const [expenses, setExpenses] = useState<Expense[]>(() => {
-    try {
-      const stored = localStorage.getItem('expense_tracker_data');
-      if (stored) return JSON.parse(stored);
-      const initial: Expense[] = [
-        { id: '1', title: 'Supermercado', amount: 285.50, category: 'Alimentacao', date: new Date(Date.now() - 86400000).toISOString() },
-        { id: '2', title: 'Uber - Trabalho', amount: 32.90, category: 'Transporte', date: new Date(Date.now() - 172800000).toISOString() },
-        { id: '3', title: 'Netflix', amount: 39.90, category: 'Lazer', date: new Date(Date.now() - 259200000).toISOString() },
-      ];
-      localStorage.setItem('expense_tracker_data', JSON.stringify(initial));
-      return initial;
-    } catch {
-      return [];
-    }
-  });
-  const [title, setTitle] = useState('');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState(CATEGORIES[0]);
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-
-  const save = useCallback((updated: Expense[]) => {
-    setExpenses(updated);
-    try { localStorage.setItem('expense_tracker_data', JSON.stringify(updated)); } catch { console.error('Erro ao salvar'); }
-  }, []);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim() || !amount || !date) return;
-    const expense: Expense = { id: crypto.randomUUID(), title: title.trim(), amount: parseFloat(amount), category, date, createdAt: new Date().toISOString() };
-    save([expense, ...expenses]);
-    setTitle(''); setAmount(''); setCategory(CATEGORIES[0]); setDate(new Date().toISOString().split('T')[0]);
-  };
-
-  const handleDelete = (id: string) => {
-    setExpenses((prev) => prev.filter((e) => e.id !== id));
-    try { localStorage.setItem('expense_tracker_data', JSON.stringify(expenses.filter((e) => e.id !== id))); } catch { console.error('Erro ao salvar'); }
-  };
-
-  const totalExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
-  const categoryCount = new Set(expenses.map((e) => e.category)).size;
-  const sortedExpenses = expenses.slice().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const [count, setCount] = useState(0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 text-slate-900 dark:text-slate-100 selection:bg-blue-500 selection:text-white overflow-x-hidden">
-      <nav className="fixed top-0 w-full z-50 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border-b border-white/50 dark:border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/40">$</div>
-              <div>
-                <span className="font-bold text-xl tracking-tight">Expense Tracker</span>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-tight">Controle financeiro pessoal</p>
-              </div>
-            </div>
+    <div className="min-h-screen bg-gray-100 dark:bg-slate-900 text-slate-900 dark:text-slate-100">
+      <nav className="fixed top-0 w-full bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700 p-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold">$</div>
+            <span className="font-bold text-xl tracking-tight">Expense Tracker</span>
           </div>
         </div>
       </nav>
 
-      <div className="pt-36 pb-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
-              Financas <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">sob controle</span>
-            </h1>
-            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">Acompanhe cada real gasto, visualize por categoria e mantenha seu orcamento sempre em dia.</p>
+      <div className="pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-2">Expense Tracker</h1>
+            <p className="text-lg text-slate-600 dark:text-slate-400">Controle financeiro pessoal</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-blue-500/10">
-              <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 text-xl">$</div>
-                <div className="text-right">
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total gasto</p>
-                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">R$ {totalExpense.toFixed(2).replace('.', ',')}</p>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm">
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total gasto</div>
+              <div className="text-3xl font-bold text-slate-900 dark:text-white">R$ 0,00</div>
             </div>
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-emerald-500/10">
-              <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl">📊</div>
-                <div className="text-right">
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Despesas registradas</p>
-                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{expenseCount}</p>
-                </div>
-              </div>
+            <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm">
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Despesas</div>
+              <div className="text-3xl font-bold text-slate-900 dark:text-white">0</div>
             </div>
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-purple-500/10">
-              <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xl">🏷️</div>
-                <div className="text-right">
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Categorias usadas</p>
-                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{categoryCount}</p>
-                </div>
-              </div>
+            <div className="p-6 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm">
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Categorias</div>
+              <div className="text-3xl font-bold text-slate-900 dark:text-white">0</div>
             </div>
           </div>
 
-          <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-3xl p-8 border border-white/70 dark:border-slate-700/70 shadow-2xl mb-14">
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 text-lg">+</div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white leading-tight">Nova despesa</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Preencha os campos abaixo</p>
-                </div>
-              </div>
-            </div>
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 items-end">
-              <div className="col-span-2 lg:col-span-2">
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Titulo da despesa</label>
-                <input type="text" value={title} onChange={(e) => setTitle((e.target as HTMLInputElement).value)} placeholder="Ex: Supermercado" className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all backdrop-blur-sm" />
-              </div>
-              <div className="col-span-1 lg:col-span-1">
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Valor (R$)</label>
-                <input type="number" value={amount} onChange={(e) => setAmount((e.target as HTMLInputElement).value)} placeholder="0,00" className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all backdrop-blur-sm" />
-              </div>
-              <div className="col-span-1 lg:col-span-1">
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Categoria</label>
-                <select value={category} onChange={(e) => setCategory((e.target as HTMLSelectElement).value)} className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all backdrop-blur-sm">
-                  {Object.entries(CATEGORY_CONFIG).map(([cat]) => (
-                    <option key={cat} value={cat}>{CATEGORY_CONFIG[cat].color} {cat}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="col-span-1 lg:col-span-1">
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Data</label>
-                <input type="date" value={date} onChange={(e) => setDate((e.target as HTMLInputElement).value)} className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all backdrop-blur-sm" />
-              </div>
-              <button type="submit" className="col-span-2 lg:col-span-1 px-6 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl font-semibold transition-all focus:ring-2 focus:ring-blue-500/40 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-blue-500/25 active:scale-95" disabled={!title.trim() || !amount || !date}>
-                Adicionar despesa
-              </button>
-            </form>
-          </div>
+          <form className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl shadow-sm p-8 mb-8">
+            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Titulo da despesa</label>
+            <input type="text" placeholder="Ex: Supermercado" className="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500" />
+            <input type="number" placeholder="Valor" className="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500" />
+            <button type="submit" className="px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Adicionar</button>
+          </form>
 
-          <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-3xl p-0 border border-white/70 dark:border-slate-700/70 shadow-2xl overflow-hidden">
-            <div className="p-7 border-b border-white/60 dark:border-slate-800/70 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 text-xs">📋</div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">Minhas despesas</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{sortedExpenses.length} item{sortedExpenses.length !== 1 ? 's' : ''} no total</p>
-                </div>
-              </div>
-            </div>
-
-            {sortedExpenses.length === 0 ? (
-              <div className="p-14 text-center">
-                <div className="w-24 h-24 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-6"><span className="text-5xl">📭</span></div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-3">Tudo em ordem!</h3>
-                <p className="text-slate-500 dark:text-slate-400 text-sm max-w-xs mx-auto leading-relaxed">Nao ha despesas cadastradas ainda. Adicione a primeira acima.</p>
-              </div>
-            ) : (
-              <div className="divide-y divide-white/60 dark:divide-slate-800/70">
-                {sortedExpenses.map((e) => {
-                  const cat = CATEGORY_CONFIG[e.category];
-                  return (
-                    <li key={e.id} className="px-7 py-5 flex items-center justify-between group hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                      <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: cat.bg }}><span className="text-lg">{cat.icon}</span></div>
-                        <div><span className="block text-sm font-semibold text-slate-900 dark:text-white truncate">{e.title}</span><span className="block text-xs text-slate-500 dark:text-slate-400 mt-0.5">{e.category} • {new Date(e.date).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}</span></div>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-[10px] font-bold uppercase tracking-tighter px-2.5 py-1 rounded-full text-white font-medium shadow-sm" style={{ backgroundColor: cat.color }}>{e.category}</span>
-                        <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">R$ {e.amount.toFixed(2).replace('.', ',')}</span>
-                        <button onClick={() => handleDelete(e.id)} className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover:bg-red-50 dark:group-hover:bg-red-500 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors"><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                        </button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </div>
-            )}
+          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl shadow-sm p-6">
+            <h3 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Minhas despesas</h3>
+            <div className="p-4 text-center text-slate-500 dark:text-slate-400">Nenhuma despesa cadastrada</div>
           </div>
         </div>
       </div>
 
-      <footer className="border-t border-white/60 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 py-10 px-4">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 dark:text-slate-400">
-          <div className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span><span>© 2026 Caio Santos - Expense Tracker</span></div>
-          <div className="flex gap-5 mt-4 md:mt-0">
-            <span className="flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-slate-500"></span>React 19</span>
-            <span className="flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-slate-500"></span>TypeScript</span>
-            <span className="flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-slate-500"></span>Tailwind CSS</span>
-            <span className="flex items-center gap-1"><span className="w-1 h-1 rounded-full bg-slate-500"></span>localStorage</span>
-          </div>
-        </div>
+      <footer className="border-t border-white/60 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 py-10 px-4 text-xs text-slate-500 dark:text-slate-400 text-center">
+        © 2026 Caio Santos - Expense Tracker
       </footer>
     </div>
   );
