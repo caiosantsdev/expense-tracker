@@ -44,7 +44,11 @@ export default function App() {
 
   const save = useCallback((updated: Expense[]) => {
     setExpenses(updated);
-    try { localStorage.setItem('expense_tracker_data', JSON.stringify(updated)); } catch { console.error('Erro ao salvar'); }
+    try {
+      localStorage.setItem('expense_tracker_data', JSON.stringify(updated));
+    } catch {
+      console.error('Erro ao salvar');
+    }
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -57,10 +61,15 @@ export default function App() {
 
   const handleDelete = (id: string) => {
     setExpenses((prev) => prev.filter((e) => e.id !== id));
-    try { localStorage.setItem('expense_tracker_data', JSON.stringify(expenses.filter((e) => e.id !== id))); } catch { console.error('Erro ao salvar'); }
+    try {
+      localStorage.setItem('expense_tracker_data', JSON.stringify(expenses.filter((e) => e.id !== id)));
+    } catch {
+      console.error('Erro ao salvar');
+    }
   };
 
   const totalExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const expenseCount = expenses.length;
   const categoryCount = new Set(expenses.map((e) => e.category)).size;
   const sortedExpenses = expenses.slice().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -101,27 +110,27 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-blue-500/10">
+            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-blue-500/10 hover:shadow-blue-500/20 transition-shadow duration-300 group">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 text-xl">$</div>
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 text-xl group-hover:scale-110 transition-transform duration-300">$</div>
                 <div className="text-right">
                   <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total gasto</p>
                   <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">R$ {totalExpense.toFixed(2).replace('.', ',')}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-emerald-500/10">
+            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-emerald-500/10 hover:shadow-emerald-500/20 transition-shadow duration-300 group">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl">📊</div>
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl group-hover:scale-110 transition-transform duration-300">📊</div>
                 <div className="text-right">
                   <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Despesas registradas</p>
-                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{expenses.length}</p>
+                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{expenseCount}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-purple-500/10">
+            <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-sm rounded-3xl p-8 border border-white/60 dark:border-slate-700/60 shadow-xl shadow-purple-500/10 hover:shadow-purple-500/20 transition-shadow duration-300 group">
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xl">🏷️</div>
+                <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 text-xl group-hover:scale-110 transition-transform duration-300">🏷️</div>
                 <div className="text-right">
                   <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Categorias usadas</p>
                   <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{categoryCount}</p>
@@ -143,7 +152,7 @@ export default function App() {
                 return (
                   <div key={cat} className="flex flex-col items-center gap-2">
                     <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
-                      <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: ${percentage}%, backgroundColor: config.color, boxShadow: 0 0 15px ${config.color}40 }} />
+                      <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: `${percentage}%`, backgroundColor: config.color }} />
                     </div>
                     <span className="text-[10px] font-bold text-slate-900 dark:text-white">{total.toFixed(0)}</span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">{totalPct}%</span>
@@ -247,9 +256,3 @@ export default function App() {
     </div>
   );
 }
-
-</parameter>
-<parameter=path>
-C:/Users/caio/expense-tracker/src/App.tsx
-</parameter>
-</function>
