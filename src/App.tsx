@@ -11,13 +11,13 @@ interface Expense {
 }
 
 const CATEGORY_CONFIG: Record<string, { color: string; bg: string; icon: string }> = {
-  Alimentacao: { color: '#ef4444', bg: 'bg-red-50', icon: '🍽️' },
-  Transporte: { color: '#3b82f6', bg: 'bg-blue-50', icon: '🚗' },
-  Moradia: { color: '#10b981', bg: 'bg-emerald-50', icon: '🏠' },
-  Lazer: { color: '#f59e0b', bg: 'bg-amber-50', icon: '🎬' },
-  Saude: { color: '#8b5cf6', bg: 'bg-violet-50', icon: '💊' },
-  Educacao: { color: '#ec4899', bg: 'bg-pink-50', icon: '📚' },
-  Outros: { color: '#6b7280', bg: 'bg-gray-50', icon: '📦' },
+  Alimentacao: { color: '#ef4444', bg: 'bg-red-50', icon: 'food' },
+  Transporte: { color: '#3b82f6', bg: 'bg-blue-50', icon: 'car' },
+  Moradia: { color: '#10b981', bg: 'bg-emerald-50', icon: 'home' },
+  Lazer: { color: '#f59e0b', bg: 'bg-amber-50', icon: 'movie' },
+  Saude: { color: '#8b5cf6', bg: 'bg-violet-50', icon: 'pill' },
+  Educacao: { color: '#ec4899', bg: 'bg-pink-50', icon: 'book' },
+  Outros: { color: '#6b7280', bg: 'bg-gray-50', icon: 'box' },
 };
 
 const CATEGORIES = Object.keys(CATEGORY_CONFIG);
@@ -45,7 +45,11 @@ export default function App() {
 
   const save = useCallback((updated: Expense[]) => {
     setExpenses(updated);
-    try { localStorage.setItem('expense_tracker_data', JSON.stringify(updated)); } catch { console.error('Erro ao salvar'); }
+    try {
+      localStorage.setItem('expense_tracker_data', JSON.stringify(updated));
+    } catch {
+      console.error('Erro ao salvar');
+    }
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -58,7 +62,11 @@ export default function App() {
 
   const handleDelete = (id: string) => {
     setExpenses((prev) => prev.filter((e) => e.id !== id));
-    try { localStorage.setItem('expense_tracker_data', JSON.stringify(expenses.filter((e) => e.id !== id))); } catch { console.error('Erro ao salvar'); }
+    try {
+      localStorage.setItem('expense_tracker_data', JSON.stringify(expenses.filter((e) => e.id !== id)));
+    } catch {
+      console.error('Erro ao salvar');
+    }
   };
 
   const totalExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
@@ -142,11 +150,7 @@ export default function App() {
                 if (!config) return null;
                 const percentage = (total / maxTotal) * 100;
                 const totalPct = totalExpense > 0 ? ((total / totalExpense) * 100).toFixed(1) : '0';
-                const barStyle = {
-                  width: percentage + '%',
-                  backgroundColor: config.color,
-                  boxShadow: '0 0 15px ' + config.color + '40',
-                };
+                const barStyle = { width: percentage + '%', backgroundColor: config.color, boxShadow: '0 0 15px ' + config.color + '40' };
                 return (
                   <div key={cat} className="flex flex-col items-center gap-2">
                     <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
