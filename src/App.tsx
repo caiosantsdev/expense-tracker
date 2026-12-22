@@ -9,6 +9,18 @@ interface Expense {
   date: string;
 }
 
+const CATEGORY_CONFIG: Record<string, { color: string; bg: string }> = {
+  Alimentacao: { color: '#ef4444', bg: 'bg-red-50' },
+  Transporte: { color: '#3b82f6', bg: 'bg-blue-50' },
+  Moradia: { color: '#10b981', bg: 'bg-emerald-50' },
+  Lazer: { color: '#f59e0b', bg: 'bg-amber-50' },
+  Saude: { color: '#8b5cf6', bg: 'bg-violet-50' },
+  Educacao: { color: '#ec4899', bg: 'bg-pink-50' },
+  Outros: { color: '#6b7280', bg: 'bg-gray-50' },
+};
+
+const CATEGORIES = Object.keys(CATEGORY_CONFIG);
+
 export default function App() {
   const [expenses, setExpenses] = useState<Expense[]>(() => {
     try {
@@ -27,7 +39,7 @@ export default function App() {
   });
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('Alimentacao');
+  const [category, setCategory] = useState(CATEGORIES[0]);
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
 
   const save = useCallback((updated: Expense[]) => {
@@ -78,10 +90,6 @@ export default function App() {
       <div className="pt-36 pb-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-semibold mb-6 border border-blue-100 dark:border-blue-800/50 backdrop-blur-sm">
-              <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span></span>
-              Atualizado em tempo real
-            </div>
             <h1 className="text-5xl md:text-6xl font-bold tracking-tight text-slate-900 dark:text-white mb-4 leading-tight">
               Financas <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">sob controle</span>
             </h1>
@@ -103,7 +111,7 @@ export default function App() {
                 <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-xl group-hover:scale-110 transition-transform duration-300">📊</div>
                 <div className="text-right">
                   <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Despesas registradas</p>
-                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{expenses.length}</p>
+                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">{expenseCount}</p>
                 </div>
               </div>
             </div>
@@ -140,13 +148,9 @@ export default function App() {
               <div className="col-span-1 lg:col-span-1">
                 <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Categoria</label>
                 <select value={category} onChange={(e) => setCategory((e.target as HTMLSelectElement).value)} className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all backdrop-blur-sm">
-                  <option value="Alimentacao">🍽️ Alimentacao</option>
-                  <option value="Transporte">🚗 Transporte</option>
-                  <option value="Moradia">🏠 Moradia</option>
-                  <option value="Lazer">🎬 Lazer</option>
-                  <option value="Saude">💊 Saude</option>
-                  <option value="Educacao">📚 Educacao</option>
-                  <option value="Outros">📦 Outros</option>
+                  {Object.entries(CATEGORY_CONFIG).map(([cat]) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
                 </select>
               </div>
               <div className="col-span-1 lg:col-span-1">
